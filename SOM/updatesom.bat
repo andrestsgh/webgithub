@@ -3,7 +3,7 @@ title Actualizador de Practicas - SOM
 setlocal
 
 :: --- CONFIGURACION ---
-set "URL_ZIP=https://andrestsgh.github.io/webgithub/SOM/Ejercicios.zip"
+set "URL_ZIP=https://github.io"
 set "ARCHIVO_ZIP=%~dp0Ejercicios.zip"
 set "CARPETA_DESTINO=%~dp0Ejercicios"
 
@@ -20,11 +20,11 @@ if exist "%CARPETA_DESTINO%" (
     echo [1/4] No se encontro carpeta previa. Creando entorno limpio...
 )
 
-:: 2. Descargar el nuevo Ejercicios.zip usando curl (nativo en Windows 10)
+:: 2. Descargar el nuevo Ejercicios.zip usando PowerShell con TLS 1.2
 echo [2/4] Descargando ultima version desde GitHub...
-curl -L -s -f -o "%ARCHIVO_ZIP%" "%URL_ZIP%"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri '%URL_ZIP%' -OutFile '%ARCHIVO_ZIP%' -UseBasicParsing"
 
-if %errorLevel% neq 0 (
+if not exist "%ARCHIVO_ZIP%" (
     echo.
     echo [ERROR] No se pudo descargar Ejercicios.zip.
     echo Comprueba tu conexion a Internet o que el archivo este subido a GitHub.
@@ -50,7 +50,7 @@ if exist "%ARCHIVO_ZIP%" del /f /q "%ARCHIVO_ZIP%"
 
 echo.
 echo ========================================================
-echo   ACTUALIZACION COMPLETADA CON EXITO 2
+echo   ACTUALIZACION COMPLETADA CON EXITO 3
 echo ========================================================
 echo.
 pause
