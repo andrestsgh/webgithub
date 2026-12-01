@@ -50,7 +50,7 @@ if exist "%ARCHIVO_ZIP%" del /f /q "%ARCHIVO_ZIP%"
 
 echo.
 echo ========================================================
-echo   ACTUALIZACION COMPLETADA CON EXITO
+echo   ACTUALIZACION COMPLETADA CON EXITO 01/12/26
 echo ========================================================
 echo.
 pause
