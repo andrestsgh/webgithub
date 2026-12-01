@@ -3,7 +3,7 @@ title Actualizador de Practicas - SOM
 setlocal
 
 :: --- CONFIGURACION ---
-set "URL_ZIP=https://github.io"
+set "URL_ZIP=https://andrestsgh.github.io/webgithub/SOM/Ejercicios.zip"
 set "ARCHIVO_ZIP=%~dp0Ejercicios.zip"
 set "CARPETA_DESTINO=%~dp0Ejercicios"
 
@@ -20,21 +20,22 @@ if exist "%CARPETA_DESTINO%" (
     echo [1/4] No se encontro carpeta previa. Creando entorno limpio...
 )
 
-:: 2. Descargar el nuevo Ejercicios.zip usando PowerShell con TLS 1.2
+:: 2. Descarga binaria pura mediante .NET WebClient (TLS 1.2)
 echo [2/4] Descargando ultima version desde GitHub...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri '%URL_ZIP%' -OutFile '%ARCHIVO_ZIP%' -UseBasicParsing"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference = 'Stop'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; (New-Object System.Net.WebClient).DownloadFile('%URL_ZIP%', '%ARCHIVO_ZIP%')"
 
-if not exist "%ARCHIVO_ZIP%" (
+if %errorLevel% neq 0 (
     echo.
-    echo [ERROR] No se pudo descargar Ejercicios.zip.
-    echo Comprueba tu conexion a Internet o que el archivo este subido a GitHub.
+    echo [ERROR] No se pudo descargar el archivo desde GitHub.
+    echo Verifica tu conexion a Internet o que la URL sea accesible desde el navegador.
+    if exist "%ARCHIVO_ZIP%" del /f /q "%ARCHIVO_ZIP%"
     pause
     exit /b 1
 )
 
 :: 3. Descomprimir el archivo ZIP en la ruta actual
 echo [3/4] Descomprimiendo ejercicios...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "Expand-Archive -Path '%ARCHIVO_ZIP%' -DestinationPath '%~dp0' -Force"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory('%ARCHIVO_ZIP%', '%~dp0')"
 
 if %errorLevel% neq 0 (
     echo.
@@ -50,7 +51,7 @@ if exist "%ARCHIVO_ZIP%" del /f /q "%ARCHIVO_ZIP%"
 
 echo.
 echo ========================================================
-echo   ACTUALIZACION COMPLETADA CON EXITO 3
+echo   ACTUALIZACION COMPLETADA CON EXITO 4
 echo ========================================================
 echo.
 pause
